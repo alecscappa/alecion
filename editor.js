@@ -31,6 +31,7 @@ window.Editor = (() => {
     sel = Math.max(0, Math.min(sel, qs.length - 1));
     chip = null;
     Ocean.setDepth(1800);
+    $("ed-copykey").classList.toggle("hidden", !Store.get("alecion.ghkey", ""));
     App.show("editor");
     render();
   }
@@ -222,6 +223,13 @@ window.Editor = (() => {
     btn.disabled = false; btn.textContent = "⬆ PUBLISH";
   }
   $("ed-publish").onclick = publish;
+  // Copy the saved key so it can be pasted into another browser.
+  $("ed-copykey").onclick = () => {
+    const k = Store.get("alecion.ghkey", "");
+    if (!k) return;
+    const ok = () => toast("KEY COPIED. PASTE IT IN YOUR OTHER BROWSER");
+    navigator.clipboard.writeText(k).then(ok, () => toast("COULDN'T COPY. TRY AGAIN"));
+  };
   $("key-save").onclick = () => {
     const k = $("key-input").value.trim();
     if (!/^(github_pat_|ghp_)/.test(k)) return toast("PASTE THE KEY THAT STARTS WITH github_pat_");
