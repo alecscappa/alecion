@@ -17,7 +17,9 @@ window.App = (() => {
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const diveNo = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return Math.max(1, Math.floor((d - new Date(2026, 11, 23)) / 864e5) + 1); };
   const fmt = (m) => m.toLocaleString() + "m";
-  const pill = (t) => `<span class="pill" style="background:${t.color}">${t.name}</span>`;
+  const pill = (t, view) => `<span class="pill" style="background:${t.color}">${tierName(t.key, view)}</span>`;
+  const viewOf = (mode) => (mode === "fav" || mode === "testfav" ? "fav" : "rarity");
+  const isTest = (mode) => mode === "test" || mode === "testfav";
   function rankFor(d) {
     if (d >= 6500) return "🐋 Basically IS Alec";
     if (d >= 5000) return "🦑 Abyssal mind-reader";
@@ -46,7 +48,7 @@ window.App = (() => {
     const all = loadQuestions().filter(playable);
     const qs = override || (mode === "daily" ? pickDaily(all, today(), ROUNDS) : shuffle(all.slice()).slice(0, ROUNDS));
     if (!qs.length) return toast("NO QUESTIONS — ADD SOME IN THE EDITOR");
-    G = { mode, qs, i: 0, rows: [], score: 0 };
+    G = { mode, view: viewOf(mode), qs, i: 0, rows: [], score: 0 };
     Ocean.setDepth(30);
     updateHud();
     show("play");
@@ -70,6 +72,8 @@ window.App = (() => {
     $("timer").innerHTML = "<i></i>".repeat(TIME);
     const inp = $("answer");
     inp.value = ""; inp.disabled = false; inp.focus();
+    G.stupid = null;
+    $("miss-msg").textContent = "";
     updateHud();
     t0 = performance.now();
     clearInterval(timerId);
@@ -86,32 +90,46 @@ window.App = (() => {
     clearInterval(timerId);
     const q = G.qs[G.i];
     const guess = (raw || "").trim();
-    const m = guess ? matchAnswer(q, guess) : null;
-    const t = m ? TIER[m.tier] : null;
+    const m = G.stupid && guess === STUPID ? G.stupid : guess ? matchAnswer(q, guess) : null;
+    // Not on the board: clear the box and let them try again while the timer runs.
+    if (guess && !m && !timedOut) {
+      logMiss(q.id, guess);
+      const box = $("answer");
+      box.value = "";
+      $("miss-msg").textContent = `"${guess}" ISN'T ON THE BOARD. TRY AGAIN!`;
+      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      box.focus();
+      timerId = setInterval(tick, 100);
+      return;
+    }
+    const key = m ? tierFor(q, m, G.view) : null;
+    const t = key ? TIER[key] : null;
     const pts = t ? t.pts : 0;
     if (guess && !m) logMiss(q.id, guess);
     G.score += pts;
-    G.rows.push({ prompt: q.prompt, guess, text: m ? m.text : guess, tier: m ? m.tier : null, pts });
+    G.rows.push({ prompt: q.prompt, guess, text: m ? m.text : guess, tier: key, pts });
 
     $("answer").disabled = true;
     $("answer-form").classList.add("hidden");
     $("btn-skip").classList.add("hidden");
     $("timer").classList.add("hidden");
+    $("miss-msg").textContent = "";
     const stamp = $("rv-stamp");
     stamp.className = "stamp " + (t ? "t-" + t.key : "miss");
     stamp.style.background = t ? t.color : "";
-    stamp.textContent = t ? t.name : !guess ? (timedOut ? "TIME'S UP" : "SKIPPED") : "NOT ON THE BOARD";
+    stamp.textContent = t ? (t.key === "alec" ? (G.view === "fav" ? "ALEC'S FAVOURITE!" : "ONE IN AN ALECION!") : tierName(t.key, G.view)) : !guess ? (timedOut ? "TIME'S UP" : "SKIPPED") : "NOT ON THE BOARD";
     $("rv-answer").textContent = m ? m.text : guess ? `"${guess}"` : "—";
-    $("rv-points").innerHTML = t ? `+${pts} PTS · DIVE ${pts * 10}M DEEPER` : `+0 · YOU STAY AT ${fmt(G.score * 10)}`;
-    $("rv-others").innerHTML = TIERS.slice().reverse().filter((x) => q.answers[x.key].length).map((x) => {
-      const names = q.answers[x.key].map(answerLabel);
+    $("rv-points").innerHTML = pts > 0 ? `+${pts} PTS · DIVE ${pts * 10}M DEEPER` : pts < 0 ? `${pts} PTS · YOU FLOAT UP ${-pts * 10}M` : `+0 · YOU STAY AT ${fmt(G.score * 10)}`;
+    const board = boardFor(q, G.view);
+    $("rv-others").innerHTML = TIERS.slice().reverse().filter((x) => board[x.key].length).map((x) => {
+      const names = board[x.key].map((a) => answerLabel(a.entry));
       let shown = names.slice(0, 3);
-      if (m && m.tier === x.key && !shown.includes(m.text)) shown = [m.text, ...shown.slice(0, 2)];
+      if (key === x.key && !shown.includes(m.text)) shown = [m.text, ...shown.slice(0, 2)];
       const more = names.length - shown.length;
-      return `<div class="rv-tier${m && m.tier === x.key ? " mine" : ""}">${pill(x)}<span>${shown.map(esc).join(", ")}${more > 0 ? ` <i class="dim">+${more}</i>` : ""}</span></div>`;
+      return `<div class="rv-tier${key === x.key ? " mine" : ""}">${pill(x, G.view)}<span>${shown.map(esc).join(", ")}${more > 0 ? ` <i class="dim">+${more}</i>` : ""}</span></div>`;
     }).join("");
     $("reveal").classList.remove("hidden");
-    if (!t) { $("s-play").querySelector(".prompt-panel").classList.add("shake"); setTimeout(() => $("s-play").querySelector(".prompt-panel").classList.remove("shake"), 300); }
+    if (!t || pts < 0) { $("s-play").querySelector(".prompt-panel").classList.add("shake"); setTimeout(() => $("s-play").querySelector(".prompt-panel").classList.remove("shake"), 300); }
     Ocean.setDepth(G.score * 10);
     if (pts >= 85) Ocean.burst(["#ffc93c", "#ff6bd6", "#ffffff", "#8be06c"], pts === 100 ? 120 : 60);
     updateHud();
@@ -128,21 +146,21 @@ window.App = (() => {
   function finish() {
     const result = { score: G.score, rows: G.rows, mode: G.mode, no: diveNo() };
     if (G.mode === "daily") { const d = Store.get(KEY_DAILY, {}); d[today()] = result; Store.set(KEY_DAILY, d); }
-    if (G.mode !== "test") Store.set(KEY_BEST, Math.max(Store.get(KEY_BEST, 0), G.score * 10));
+    if (!isTest(G.mode)) Store.set(KEY_BEST, Math.max(Store.get(KEY_BEST, 0), G.score * 10));
     showResults(result);
   }
   function showResults(r) {
     const depth = r.score * 10;
-    $("res-title").textContent = r.mode === "daily" ? `DAILY DIVE #${r.no}` : r.mode === "test" ? "TEST DIVE" : "UNLIMITED DIVE";
+    $("res-title").textContent = r.mode === "daily" ? `DAILY DIVE #${r.no}` : isTest(r.mode) ? "TEST DIVE" : r.mode === "fav" ? "FAVOURITES DIVE" : "UNLIMITED DIVE";
     $("res-depth").textContent = fmt(depth);
     $("res-rank").textContent = rankFor(depth * (ROUNDS / Math.max(1, r.rows.length)));
     $("res-emoji").textContent = r.rows.map((x) => (x.tier ? TIER[x.tier].emoji : "❌")).join("");
     $("res-rows").innerHTML = r.rows.map((x) => {
       const t = x.tier ? TIER[x.tier] : null;
-      return `<li><span class="q">${esc(x.prompt)}</span><span class="a">${x.text ? esc(x.text) : '<i class="dim">—</i>'}</span>${t ? pill(t) : '<span class="pill" style="background:var(--bad);color:#fff">MISS</span>'}</li>`;
+      return `<li><span class="q">${esc(x.prompt)}</span><span class="a">${x.text ? esc(x.text) : '<i class="dim">—</i>'}</span>${t ? pill(t, viewOf(r.mode)) : '<span class="pill" style="background:var(--bad);color:#fff">MISS</span>'}</li>`;
     }).join("");
     $("btn-share").onclick = () => {
-      const txt = `ALECION ${r.mode === "daily" ? "Dive #" + r.no : "Unlimited"} 🌊\n${$("res-emoji").textContent}\n${fmt(depth)} deep`;
+      const txt = `ALECION ${r.mode === "daily" ? "Dive #" + r.no : r.mode === "fav" ? "Favourites" : "Unlimited"} 🌊\n${$("res-emoji").textContent}\n${fmt(depth)} deep`;
       const ok = () => toast("COPIED!");
       try { navigator.clipboard.writeText(txt).then(ok, () => fallbackCopy(txt) && ok()); } catch (e) { fallbackCopy(txt) && ok(); }
     };
@@ -156,11 +174,19 @@ window.App = (() => {
     try { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
   }
 
+  // Typing an "ARE YOU STUPID?" answer swaps the text out as you type.
+  const STUPID = "ARE YOU STUPID?";
+  $("answer").addEventListener("input", (e) => {
+    if (!G || e.target.value === STUPID) return;
+    const m = matchAnswer(G.qs[G.i], e.target.value);
+    if (m && tierFor(G.qs[G.i], m, G.view) === "stupid") { G.stupid = m; e.target.value = STUPID; }
+  });
+
   // ---------- wiring ----------
   $("answer-form").addEventListener("submit", (e) => { e.preventDefault(); if (!$("answer").disabled) submit($("answer").value, false); });
   $("btn-skip").onclick = () => submit("", false);
   $("btn-next").onclick = next;
-  $("btn-quit").onclick = () => { clearInterval(timerId); G.mode === "test" ? Editor.open() : renderTitle(); };
+  $("btn-quit").onclick = () => { clearInterval(timerId); isTest(G.mode) ? Editor.open() : renderTitle(); };
   document.addEventListener("keydown", (e) => {
     if (document.body.dataset.screen === "play" && !$("reveal").classList.contains("hidden") && e.key === "Enter") { e.preventDefault(); next(); }
   });
@@ -169,8 +195,9 @@ window.App = (() => {
     done ? showResults(done) : start("daily");
   };
   $("btn-unlimited").onclick = () => start("unlimited");
-  $("btn-again").onclick = () => start("unlimited");
-  $("btn-home").onclick = () => (G && G.mode === "test" ? Editor.open() : renderTitle());
+  $("btn-fav").onclick = () => start("fav");
+  $("btn-again").onclick = () => start(G && viewOf(G.mode) === "fav" ? "fav" : "unlimited");
+  $("btn-home").onclick = () => (G && isTest(G.mode) ? Editor.open() : renderTitle());
   $("btn-how").onclick = () => $("how").classList.toggle("hidden");
   // The editor only exists on Alec's own computer, never on the public website.
   const LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);

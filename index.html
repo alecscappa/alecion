@@ -21,7 +21,6 @@
   <!-- ============ TITLE ============ -->
   <section id="s-title" class="screen">
     <div class="logo">
-      <div class="logo-top">ONE IN AN</div>
       <h1>ALEC<span>ION</span></h1>
     </div>
     <p class="tag">Name something. The <b>rarer</b> your answer, the <b>deeper</b> you dive.</p>
@@ -30,6 +29,7 @@
       <div id="daily-status" class="daily-status"></div>
       <button id="btn-daily" class="btn big gold">▶ DAILY DIVE</button>
       <button id="btn-unlimited" class="btn">∞ UNLIMITED</button>
+      <button id="btn-fav" class="btn pink">♥ FAVOURITES MODE</button>
       <button id="btn-editor" class="btn">✎ EDIT QUESTIONS</button>
       <button id="btn-how" class="btn ghost">? HOW TO PLAY</button>
     </div>
@@ -40,6 +40,7 @@
       <p>Obvious answers barely get you wet. Answers nobody else would think of send you deep.</p>
       <ul id="tier-legend" class="legend"></ul>
       <p class="dim">Wrong, or not on the list = 0m. Perfect dive = 7,000m.</p>
+      <p><b>♥ Favourites mode</b> flips it: points go to the things Alec likes or does the most.</p>
     </div>
   </section>
 
@@ -59,6 +60,7 @@
         <input id="answer" maxlength="60" placeholder="type your answer…" spellcheck="false" autocapitalize="off">
         <button class="btn gold" type="submit">DIVE</button>
       </form>
+      <div id="miss-msg" class="miss-msg" aria-live="polite"></div>
       <button id="btn-skip" class="btn ghost small">SKIP</button>
 
       <div id="reveal" class="reveal hidden">

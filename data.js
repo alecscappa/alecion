@@ -1,11 +1,12 @@
 // Shared data helpers: tiers, storage, answer matching, daily picks.
 window.TIERS = [
+  { key: "stupid",   name: "ARE YOU STUPID?", pts: -10, color: "#ff4d6d", emoji: "🤡", blurb: "Typing it is bad enough. Pressing enter costs you." },
   { key: "shallows", name: "SHALLOWS",     pts: 10,  color: "#8be06c", emoji: "🐚", blurb: "The obvious one" },
   { key: "smarty",   name: "SMART ALEC",   pts: 15,  color: "#ffd166", emoji: "🤓", blurb: "Trying to be clever… like everyone" },
   { key: "reef",     name: "REEF",         pts: 30,  color: "#4cc9f0", emoji: "🐠", blurb: "Solid pick" },
   { key: "rare",     name: "RARE",         pts: 60,  color: "#b388ff", emoji: "🐙", blurb: "Not many say this" },
   { key: "deep",     name: "DEEP CUT",     pts: 85,  color: "#ff6bd6", emoji: "🦑", blurb: "Almost nobody says this" },
-  { key: "alec",     name: "ALECION",  pts: 100, color: "#ffb703", emoji: "🐋", blurb: "One in an Alecion" },
+  { key: "alec",     name: "ALECION",pts: 100, color: "#ffb703", emoji: "🐋", blurb: "The one answer only Alec would give" },
 ];
 window.TIER = Object.fromEntries(TIERS.map((t) => [t.key, t]));
 
@@ -14,7 +15,7 @@ window.Store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} },
 };
-const KEY_Q = "alecillion.questions.v2";
+const KEY_Q = "alecillion.questions.v3";
 const KEY_MISS = "alecillion.misses.v2";
 
 function fixQuestion(q) {
@@ -22,6 +23,7 @@ function fixQuestion(q) {
   TIERS.forEach((t) => { if (!Array.isArray(q.answers[t.key])) q.answers[t.key] = []; });
   if (!q.id) q.id = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   q.prompt = q.prompt || "";
+  if (!q.fav || typeof q.fav !== "object") q.fav = {};
   return q;
 }
 window.loadQuestions = () => {
@@ -51,7 +53,7 @@ const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
 const stemWord = (w) => (w.length > 4 ? w.replace(/ing$/, "").replace(/(es|s)$/, "") : w.length > 3 ? w.replace(/s$/, "") : w);
 const stem = (s) => s.split(" ").map(stemWord).join(" ");
 function lev(a, b) {
-  if (Math.abs(a.length - b.length) > 2) return 9;
+  if (Math.abs(a.length - b.length) > 3) return 9;
   const row = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     let prev = row[0]; row[0] = i;
@@ -77,18 +79,57 @@ window.matchAnswer = (q, guess) => {
         if (!c) continue;
         const cs = stem(c);
         let score = 0;
-        if (cs === gs || c === g) score = 1000;
-        else if (c.length >= 5 && g.length >= 4) {
-          const d = lev(gs, cs);
-          if (d <= (c.length >= 9 ? 2 : 1)) score = 500 - d;
+        const tolFor = (L) => (L >= 12 ? 3 : L >= 8 ? 2 : L >= 5 ? 1 : 0);
+        const tol = tolFor(c.length), tolWhole = tolFor(Math.min(c.length, g.length));
+        const squash = (x) => x.replace(/ /g, "");
+        if (cs === gs || c === g || squash(cs) === squash(gs)) score = 1000;
+        else if (tolWhole) {
+          const d = lev(squash(gs), squash(cs));
+          if (d <= tolWhole) score = 500 - d;
         }
         if (!score && c.length >= 4 && padded.includes(" " + cs + " ")) score = 100 + c.length;
+        if (!score && tol) {
+          // typo inside a longer guess, e.g. "reading mobi dik"
+          const gw = gs.split(" "), n = cs.split(" ").length;
+          for (let k = 0; k + n <= gw.length && !score; k++) {
+            const d = lev(squash(gw.slice(k, k + n).join(" ")), squash(cs));
+            if (d <= tol) score = 90 - d;
+          }
+        }
         if (score > bestScore) { bestScore = score; best = { tier: t.key, text: answerLabel(entry) }; }
       }
     }
   }
-  return best;
+  if (best) return best;
+
+  // Part of an answer: "meditation" → "Meditation videos". Every real word typed must be in the answer.
+  const gWords = gs.split(" ").filter((w) => !STOP.has(w));
+  const content = gWords.filter((w) => !GENERIC.has(w));
+  const wordEq = (a, b) => a === b || (a.length >= 5 && lev(a, b) <= (a.length >= 8 ? 2 : 1));
+  let anyHasGeneric = null;
+  for (const t of TIERS) {
+    for (const entry of q.answers[t.key]) {
+      for (const part of entry.split("|")) {
+        const cw = stem(norm(part)).split(" ");
+        if (!anyHasGeneric) anyHasGeneric = gWords.find((w) => GENERIC.has(w) && cw.includes(w));
+        if (!content.length || !gWords.every((w) => cw.some((x) => wordEq(w, x)))) continue;
+        const score = 60 - (cw.length - gWords.length);
+        if (score > bestScore) { bestScore = score; best = { tier: t.key, text: answerLabel(entry) }; }
+      }
+    }
+  }
+  if (best) return best;
+
+  // Just the type of thing ("videos", "games") when an answer mentions it → the most common tier.
+  if (!content.length && anyHasGeneric) {
+    const word = g.split(" ").find((w) => stemWord(w) === anyHasGeneric) || anyHasGeneric;
+    return { tier: "shallows", text: word[0].toUpperCase() + word.slice(1), implicit: true };
+  }
+  return null;
 };
+// Words that don't count on their own when matching part of an answer (already stemmed).
+const STOP = new Set("play watch do doe go his her my me i with on in at of and for by some a an the to like lov love about him he alec mak make get got really just".split(" "));
+const GENERIC = new Set("video vid game book movie film show music song stuff thing content stream tv serie series podcast channel clip short vlog tutorial documentary documentarie".split(" "));
 
 // ---------- daily ----------
 function hash(str) { let h = 1779033703; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353), (h = (h << 13) | (h >>> 19)); return h >>> 0; }
@@ -102,3 +143,23 @@ window.pickDaily = (all, dateStr, n) => {
   const rest = shuffle(pool.filter((q) => !q.featured), r);
   return shuffle(feat.slice(0, n), r).concat(rest).slice(0, n);
 };
+
+// ---------- favourites mode ----------
+// Same answers, but points go to what Alec likes / does the most.
+// By default the rarity tiers are flipped; Alec can set any answer by hand (q.fav).
+window.FAV_NAMES = { stupid: "ARE YOU STUPID?", shallows: "NOT REALLY", smarty: "SMART ALEC", reef: "SOMETIMES", rare: "LIKES IT", deep: "LOVES IT", alec: "ALEC'S FAVOURITE" };
+const FLIP = { stupid: "stupid", smarty: "smarty", shallows: "alec", reef: "deep", rare: "rare", deep: "reef", alec: "shallows" };
+window.favKey = (label) => label.trim().toLowerCase();
+window.favTierOf = (q, rarityTier, label) => (q.fav && q.fav[favKey(label)]) || FLIP[rarityTier];
+window.isFavSet = (q, label) => !!(q.fav && q.fav[favKey(label)]);
+window.tierFor = (q, m, view) => (view === "fav" && !m.implicit ? favTierOf(q, m.tier, m.text) : m.tier);
+window.tierName = (key, view) => (view === "fav" ? FAV_NAMES[key] : TIER[key].name);
+// All answers grouped by tier for a view: { tierKey: [{ entry, src, i }] }
+window.boardFor = (q, view) => {
+  const b = Object.fromEntries(TIERS.map((t) => [t.key, []]));
+  TIERS.forEach((t) => q.answers[t.key].forEach((entry, i) => {
+    b[view === "fav" ? favTierOf(q, t.key, answerLabel(entry)) : t.key].push({ entry, src: t.key, i });
+  }));
+  return b;
+};
+window.isUnchecked = (entry) => entry.split("|").some((p) => p.trim() === "?");
