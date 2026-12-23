@@ -72,9 +72,7 @@ window.DEFAULT_QUESTIONS = [
   {
     "id": "holiday",
     "prompt": "Name something Alec likes doing on holiday",
-    "fav": {
-      "watch an re7 walkthrough": "alec"
-    },
+    "fav": {},
     "answers": {
       "stupid": [
         "Sunbathe|sunbathing|sunbath|tan|tanning|sun tan"
@@ -98,28 +96,24 @@ window.DEFAULT_QUESTIONS = [
         "Play Scrabble|scrabble|study scrabble words|study words",
         "Meditation|meditate|meditating",
         "Walks|walk|walking|forest walks|hiking",
-        "Go on his phone|phone|scrolling|?",
-        "Ice cream|gelato|?",
-        "Watch YouTube|youtube|videos|?"
+        "Go on his phone|phone|scrolling",
+        "Ice cream|gelato",
+        "Watch YouTube|youtube|videos"
       ],
       "rare": [
         "Go on rides|theme park|rides",
         "Take photos|photos|photography",
-        "Go to museums|museum|museums|?",
-        "Water park|waterpark|slides|?",
-        "Snorkelling|snorkel|snorkeling|diving|?",
-        "Boat trip|boat|boats|?",
-        "Go to the arcade|arcade|arcades|?"
+        "Go to museums|museum|museums",
+        "Water park|waterpark|slides",
+        "Go to the arcade|arcade|arcades"
       ],
       "deep": [
         "Play games on his phone|phone games|mobile games",
-        "Visit castles|castle|castles|old buildings|?",
-        "Go to aquariums|aquarium|aquariums|zoo|?"
+        "look at history"
       ],
       "alec": [
         "Beach / swim|beach|go to the beach|the beach|swim|swimming|go swimming|pool|sea|the sea",
-        "Complain about the heat|complain|complaining|moan about the heat|its too hot|too hot",
-        "Watch an RE7 walkthrough|re7|re7 walkthrough|resident evil|resident evil walkthrough"
+        "Complain about the heat|complain|complaining|moan about the heat|its too hot|too hot"
       ]
     }
   },
@@ -227,31 +221,28 @@ window.DEFAULT_QUESTIONS = [
     "answers": {
       "stupid": [],
       "shallows": [
-        "Go on his phone|phone|scroll|scrolling|tiktok|?",
-        "Watch TV|tv|netflix|?",
-        "Play video games|video games|gaming|games|?",
-        "Sleep|nap|?"
+        "Go on his phone|phone|scroll|scrolling|tiktok",
+        "Watch TV|tv|netflix",
+        "Sleep|nap",
+        "Read|reading|books"
       ],
-      "smarty": [
-        "Gets bored|be bored|nothing|stare at the wall|?",
-        "Annoys people|annoy people|annoy someone|?"
-      ],
+      "smarty": [],
       "reef": [
-        "Watch YouTube|youtube|?",
-        "Snack|eat|eat snacks|snacks|?",
+        "Watch YouTube|youtube",
+        "Snack|eat|eat snacks|snacks",
         "Play chess|chess",
         "Rubik's cube|rubiks cube|rubix cube|cubing",
         "Play Scrabble|scrabble|study scrabble words|study words",
         "Play Go|go|baduk",
-        "Listen to music|music|?",
-        "Text friends|texting|message people|call someone|?"
+        "Listen to music|music",
+        "Text friends|texting|message people|call someone"
       ],
       "rare": [
-        "Read|reading|books|?",
-        "Go for a walk|walk|walking|?",
+        "Go for a walk|walk|walking",
         "Meditate|meditation|meditating",
-        "Clean|tidy|tidy his room|cleaning|?",
-        "Draw|drawing|doodle|?"
+        "Clean|tidy|tidy his room|cleaning",
+        "Draw|drawing|doodle",
+        "Play video games|video games|gaming|games"
       ],
       "deep": [
         "Watch flat earth videos|flat earth",
@@ -268,37 +259,33 @@ window.DEFAULT_QUESTIONS = [
     "answers": {
       "stupid": [],
       "shallows": [
-        "Brush his teeth|brush teeth|teeth|?",
-        "Go on his phone|phone|scroll|?",
-        "Shower|have a shower|bath|?",
-        "Put on pyjamas|pyjamas|pajamas|pjs|?"
+        "Shower|have a shower|bath"
       ],
       "smarty": [
-        "Gets into bed|get in bed|lies down|close his eyes|?",
-        "Stays awake|stay up|stay up late|?",
-        "Sleep|go to sleep|?"
+        "Gets into bed|get in bed|lies down|close his eyes"
       ],
       "reef": [
-        "Read|reading|read a book|?",
-        "Watch YouTube|youtube|?",
-        "Watch TV|tv|netflix|?",
-        "Play games|gaming|video games|?",
-        "Set an alarm|alarm|?",
-        "Drink water|water|glass of water|?",
-        "Listen to music|music|?"
+        "Read|reading|read a book",
+        "Watch YouTube|youtube",
+        "Watch TV|tv|netflix",
+        "Play games|gaming|video games",
+        "Set an alarm|alarm",
+        "Drink water|water|glass of water",
+        "Listen to music|music"
       ],
       "rare": [
-        "Play chess|chess|one more game|blitz|?",
-        "Meditate|meditation|?",
-        "Rubik's cube|rubiks cube|cubing|?",
-        "Study Scrabble words|scrabble|study words|?",
-        "Listen to a podcast|podcast|?"
+        "Play chess|chess|one more game|blitz",
+        "Meditate|meditation",
+        "Study Scrabble words|scrabble|study words",
+        "play go",
+        "Go on his phone|phone|scroll"
       ],
       "deep": [
-        "ASMR|asmr|listen to asmr|?"
+        "ASMR|asmr|listen to asmr",
+        "listens to audiobook"
       ],
       "alec": [
-        "Fall asleep to an RE7 walkthrough|re7|re7 walkthrough|resident evil walkthrough|resident evil|?"
+        "listens to japanese music"
       ]
     },
     "fav": {}
@@ -307,32 +294,36 @@ window.DEFAULT_QUESTIONS = [
     "id": "million",
     "prompt": "Name something Alec would buy with a million",
     "answers": {
-      "stupid": [],
+      "stupid": [
+        "A chess set|chess set|chess board|chess"
+      ],
       "shallows": [
-        "A house|house|mansion|?",
-        "A car|car|supercar|lamborghini|ferrari|tesla|?",
-        "A holiday|holiday|travel|?",
-        "Food|loads of food|?"
+        "A car|car|supercar|lamborghini|ferrari|tesla",
+        "Food|loads of food",
+        "books",
+        "Clothes|shoes|trainers"
       ],
       "smarty": [
-        "Another million|more money|nothing|save it|savings|invest it|bitcoin|?"
+        "a new girlfriend"
       ],
       "reef": [
-        "A gaming PC|gaming pc|pc|computer|?",
-        "A PS5|ps5|playstation|xbox|console|nintendo switch|?",
-        "Video games|games|?",
-        "A new phone|phone|iphone|?",
-        "Clothes|shoes|trainers|?",
-        "Give it to family|family|mum|parents|charity|?"
+        "A gaming PC|gaming pc|pc|computer",
+        "A PS5|ps5|playstation|xbox|console|nintendo switch",
+        "Video games|games",
+        "A new phone|phone|iphone",
+        "Give it to family|family|mum|parents|charity",
+        "A house|house|mansion",
+        "A holiday|holiday|travel"
       ],
       "rare": [
-        "A chess set|chess set|chess board|chess|?",
-        "A pool|swimming pool|?",
-        "A boat|yacht|?",
-        "An island|private island|?"
+        "A boat|yacht"
       ],
-      "deep": [],
-      "alec": []
+      "deep": [
+        "moby dick book"
+      ],
+      "alec": [
+        "bedframe"
+      ]
     },
     "fav": {}
   },
@@ -342,36 +333,26 @@ window.DEFAULT_QUESTIONS = [
     "answers": {
       "stupid": [],
       "shallows": [
-        "Minecraft|?",
-        "Fortnite|?",
-        "FIFA|fc|ea fc|?",
-        "Roblox|?",
-        "Call of Duty|cod|?",
-        "GTA|grand theft auto|?"
-      ],
-      "smarty": [
-        "The waiting game|hide and seek|tag|mind games|?"
-      ],
-      "reef": [
-        "Chess",
-        "Scrabble",
         "Go|baduk|weiqi",
-        "Monopoly|?",
+        "Scrabble",
+        "Chess"
+      ],
+      "smarty": [],
+      "reef": [
         "Uno|?",
-        "Among Us|?",
-        "Mario|mario kart|super mario|?",
-        "Pokemon|?",
         "Wordle|?"
       ],
       "rare": [
-        "Resident Evil|resident evil 4|re4|resident evil village|re8|resident evil 2|re2|?",
-        "Five Nights at Freddy's|fnaf|?",
-        "Outlast|?",
-        "Phasmophobia|phasmo|?"
+        "Monopoly|?"
       ],
-      "deep": [],
+      "deep": [
+        "Outlast|?",
+        "terraria"
+      ],
       "alec": [
-        "Resident Evil 7|re7|biohazard|?"
+        "alecion",
+        "wonderhop",
+        "krillion"
       ]
     },
     "fav": {}
@@ -382,73 +363,71 @@ window.DEFAULT_QUESTIONS = [
     "answers": {
       "stupid": [],
       "shallows": [
-        "Spiders|spider|?",
-        "The dark|dark|?",
-        "Heights|height|?",
-        "Clowns|clown|?",
-        "Ghosts|ghost|?"
+        "Spiders|spider",
+        "The dark|dark",
+        "Heights|height",
+        "Clowns|clown",
+        "Ghosts|ghost"
       ],
-      "smarty": [
-        "Nothing|he isnt scared|no fear|?",
-        "Being scared|fear|?",
-        "This game|?"
-      ],
+      "smarty": [],
       "reef": [
-        "Snakes|snake|?",
-        "Needles|injections|the dentist|dentist|?",
-        "Zombies|zombie|?",
-        "Death|dying|?",
-        "Bees|wasps|?",
-        "Deep water|the ocean|sharks|?"
+        "Snakes|snake",
+        "Needles|injections|the dentist|dentist",
+        "Death|dying",
+        "Bees|wasps"
       ],
       "rare": [
-        "Losing at chess|losing|blundering|blunder|?",
-        "Horror games|horror|horror films|?",
-        "Public speaking|talking to people|crowds|?"
+        "Losing at chess|losing|blundering|blunder",
+        "Horror games|horror|horror films",
+        "Public speaking|talking to people|crowds"
       ],
-      "deep": [],
-      "alec": []
+      "deep": [
+        "future"
+      ],
+      "alec": [
+        "Being scared|fear",
+        "going out"
+      ]
     },
     "fav": {}
   },
   {
     "id": "weekend",
     "prompt": "Name something Alec does at the weekend",
-    "fav": {
-      "re7 walkthrough marathon": "alec"
-    },
+    "fav": {},
     "answers": {
       "stupid": [],
       "shallows": [
-        "Lie in|sleep in|sleep|?",
-        "Play video games|video games|gaming|games|?",
-        "See friends|friends|hang out|?",
-        "Watch TV|tv|netflix|?"
+        "Lie in|sleep in|sleep",
+        "Play video games|video games|gaming|games",
+        "See friends|friends|hang out",
+        "Watch TV|tv|netflix",
+        "read",
+        "watch shows with mum"
       ],
       "smarty": [
-        "Wait for Monday|nothing|homework|?"
+        "Wait for Monday|nothing|homework"
       ],
       "reef": [
-        "Go out|go into town|cinema|go to the cinema|?",
-        "Shopping|shop|?",
-        "Watch YouTube|youtube|?",
+        "Go out|go into town|cinema|go to the cinema",
+        "Shopping|shop",
+        "Watch YouTube|youtube",
         "Play chess|chess",
         "Rubik's cube|rubiks cube|cubing",
         "Play Scrabble|scrabble",
         "Play Go|go|baduk",
-        "Family time|see family|family|visit grandparents|?",
-        "Eat out|takeaway|restaurant|?"
+        "Family time|see family|family|visit grandparents",
+        "Eat out|takeaway|restaurant"
       ],
       "rare": [
-        "Chess tournament|tournament|chess club|?",
         "Forest walks|walks|walk|walking|forest walk",
         "Meditate|meditation"
       ],
       "deep": [
-        "Make a game with AI|make games|coding|claude|game dev"
+        "work"
       ],
       "alec": [
-        "RE7 walkthrough marathon|re7|re7 walkthrough|resident evil|resident evil walkthrough"
+        "stress"
       ]
     }
   },
@@ -459,29 +438,30 @@ window.DEFAULT_QUESTIONS = [
       "stupid": [],
       "shallows": [
         "Being woken up|waking up|alarms|alarm|?",
-        "Homework|school|?",
         "Slow wifi|wifi|lag|slow internet|?",
         "Losing|losing games|?"
       ],
       "smarty": [
-        "This game|questions|you|everything|?"
+        "mum"
       ],
       "reef": [
         "Loud chewing|chewing|noise|loud noises|?",
         "Being interrupted|interrupting|interruptions|?",
-        "Spoilers|?",
         "Rude people|people|being ignored|?",
         "Queues|waiting|?",
         "Adverts|ads|?"
       ],
       "rare": [
         "Losing on time|flagging|time scramble|losing at chess|?",
-        "Messy rooms|mess|things out of place|?"
+        "repeating himself"
       ],
       "deep": [
-        "Invalid Scrabble words|phony|phonies|bad words|?"
+        "Invalid Scrabble words|phony|phonies|bad words|?",
+        "Spoilers|?"
       ],
-      "alec": []
+      "alec": [
+        "children"
+      ]
     },
     "fav": {}
   },
@@ -495,17 +475,16 @@ window.DEFAULT_QUESTIONS = [
         "Food|snacks|?",
         "Water|?",
         "A knife|knife|?",
-        "A boat|boat|?"
+        "A boat|boat|?",
+        "A book|book|books|?"
       ],
       "smarty": [
         "A way off the island|helicopter|plane|rescue|wifi|?"
       ],
       "reef": [
-        "A book|book|books|?",
         "A games console|console|switch|nintendo switch|?",
         "A friend|friends|mum|family|?",
-        "A tent|tent|shelter|?",
-        "Sun cream|suncream|sunscreen|?"
+        "A tent|tent|shelter|?"
       ],
       "rare": [
         "A chess set|chess|chess board|?",
@@ -513,11 +492,11 @@ window.DEFAULT_QUESTIONS = [
         "A Go board|go|baduk|?"
       ],
       "deep": [
-        "A Scrabble dictionary|scrabble|dictionary|word list|?",
-        "Moby Dick|?"
+        "Moby Dick|?",
+        "i am legend"
       ],
       "alec": [
-        "Every RE7 walkthrough|re7|re7 walkthrough|resident evil 7|resident evil|?"
+        "lara"
       ]
     },
     "fav": {}
@@ -557,30 +536,30 @@ window.DEFAULT_QUESTIONS = [
     "id": "watchfilm",
     "prompt": "Name a film or show Alec likes",
     "answers": {
-      "stupid": [],
+      "stupid": [
+        "I Am Legend|i am legend film|i am legend movie"
+      ],
       "shallows": [
-        "Marvel|avengers|spider man|spiderman|?",
-        "Harry Potter|?",
-        "Star Wars|?",
-        "The Simpsons|simpsons|?"
+        "Harry Potter",
+        "Star Wars",
+        "The Simpsons|simpsons",
+        "back to the future"
       ],
-      "smarty": [
-        "Anything|nothing|the news|?"
-      ],
+      "smarty": [],
       "reef": [
-        "Stranger Things|?",
-        "Shrek|?",
-        "Breaking Bad|?",
-        "Family Guy|?",
-        "The Office|?"
+        "Stranger Things",
+        "Breaking Bad",
+        "The Office"
       ],
       "rare": [
-        "Horror films|horror|horror movies|?",
-        "Zombie films|zombies|zombie movies|?"
+        "Family Guy"
       ],
-      "deep": [],
+      "deep": [
+        "memento",
+        "big short"
+      ],
       "alec": [
-        "I Am Legend|i am legend film|i am legend movie"
+        "the founder"
       ]
     },
     "fav": {}
@@ -601,7 +580,6 @@ window.DEFAULT_QUESTIONS = [
         "Alec|him|a mess|dust|?"
       ],
       "reef": [
-        "A games console|console|ps5|xbox|switch|?",
         "A computer|pc|laptop|?",
         "Books|book|bookshelf|?",
         "Posters|poster|?",
@@ -614,7 +592,8 @@ window.DEFAULT_QUESTIONS = [
         "A Scrabble board|scrabble|?"
       ],
       "deep": [
-        "Moby Dick|moby dick book|?"
+        "Moby Dick|moby dick book|?",
+        "gameboy"
       ],
       "alec": []
     },
