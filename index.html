@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alecion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<canvas id="ocean"></canvas>
+
+<div id="gauge" aria-hidden="true">
+  <div class="gauge-track"><div id="gauge-fill"></div><div id="gauge-sub">◀</div></div>
+  <div class="gauge-labels"><span>0m</span><span>3500</span><span>7000</span></div>
+</div>
+
+<main id="app">
+  <!-- ============ TITLE ============ -->
+  <section id="s-title" class="screen">
+    <div class="logo">
+      <div class="logo-top">ONE IN AN</div>
+      <h1>ALEC<span>ION</span></h1>
+    </div>
+    <p class="tag">Name something. The <b>rarer</b> your answer, the <b>deeper</b> you dive.</p>
+
+    <div class="panel menu">
+      <div id="daily-status" class="daily-status"></div>
+      <button id="btn-daily" class="btn big gold">▶ DAILY DIVE</button>
+      <button id="btn-unlimited" class="btn">∞ UNLIMITED</button>
+      <button id="btn-editor" class="btn">✎ EDIT QUESTIONS</button>
+      <button id="btn-how" class="btn ghost">? HOW TO PLAY</button>
+    </div>
+
+    <div id="how" class="panel how hidden">
+      <h3>HOW TO PLAY</h3>
+      <p>You get <b>7 prompts</b> and <b>25 seconds</b> each. Type one answer.</p>
+      <p>Obvious answers barely get you wet. Answers nobody else would think of send you deep.</p>
+      <ul id="tier-legend" class="legend"></ul>
+      <p class="dim">Wrong, or not on the list = 0m. Perfect dive = 7,000m.</p>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="s-play" class="screen hidden">
+    <div class="hud">
+      <div class="hud-box"><small>PROMPT</small><b id="hud-round">1/7</b></div>
+      <div class="hud-box"><small>DEPTH</small><b id="hud-depth">0m</b></div>
+      <div class="hud-box"><small>SCORE</small><b id="hud-score">0</b></div>
+    </div>
+
+    <div class="panel prompt-panel">
+      <div id="prompt" class="prompt"></div>
+      <div id="timer" class="timer"></div>
+
+      <form id="answer-form" autocomplete="off">
+        <input id="answer" maxlength="60" placeholder="type your answer…" spellcheck="false" autocapitalize="off">
+        <button class="btn gold" type="submit">DIVE</button>
+      </form>
+      <button id="btn-skip" class="btn ghost small">SKIP</button>
+
+      <div id="reveal" class="reveal hidden">
+        <div id="rv-stamp" class="stamp"></div>
+        <div id="rv-answer" class="rv-answer"></div>
+        <div id="rv-points" class="rv-points"></div>
+        <div class="rv-others-title">OTHER ANSWERS ON THE BOARD</div>
+        <div id="rv-others" class="rv-others"></div>
+        <button id="btn-next" class="btn gold big">NEXT ▶</button>
+      </div>
+    </div>
+    <button id="btn-quit" class="btn ghost small quit">✕ QUIT</button>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="s-results" class="screen hidden">
+    <div class="panel results">
+      <div id="res-title" class="res-title">DIVE COMPLETE</div>
+      <div id="res-depth" class="res-depth">0m</div>
+      <div id="res-rank" class="res-rank"></div>
+      <div id="res-emoji" class="res-emoji"></div>
+      <ol id="res-rows" class="res-rows"></ol>
+      <div class="row-btns">
+        <button id="btn-share" class="btn gold">⧉ COPY RESULT</button>
+        <button id="btn-again" class="btn">∞ DIVE AGAIN</button>
+        <button id="btn-home" class="btn ghost">⌂ MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDITOR ============ -->
+  <section id="s-editor" class="screen hidden">
+    <div class="ed-head">
+      <button id="ed-back" class="btn ghost small">◀ BACK</button>
+      <h2>QUESTION EDITOR</h2>
+      <div class="ed-tools">
+        <button id="ed-export" class="btn small">EXPORT</button>
+        <label class="btn small">IMPORT<input id="ed-import" type="file" accept=".json,application/json" hidden></label>
+        <button id="ed-reset" class="btn small danger">RESET</button>
+      </div>
+    </div>
+    <div class="ed-body">
+      <aside class="panel ed-list">
+        <button id="ed-new" class="btn gold small wide">+ NEW QUESTION</button>
+        <ul id="ed-questions"></ul>
+      </aside>
+      <div class="panel ed-detail" id="ed-detail"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="questions.js"></script>
+<script src="data.js"></script>
+<script src="ocean.js"></script>
+<script src="game.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
