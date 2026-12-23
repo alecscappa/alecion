@@ -169,22 +169,18 @@ window.DEFAULT_QUESTIONS = [
     "id": "food",
     "prompt": "Name a food Alec loves",
     "answers": {
-      "stupid": [],
+      "stupid": [
+        "Pizza|?"
+      ],
       "shallows": [
-        "Pizza|?",
         "Burgers|burger|?",
         "Chips|fries|?",
         "Pasta|spaghetti|?",
         "Chocolate|?",
         "Ice cream|?"
       ],
-      "smarty": [
-        "Food|all food|everything|?",
-        "Vegetables|veg|salad|?",
-        "Air|water|?"
-      ],
+      "smarty": [],
       "reef": [
-        "Curry|?",
         "Chicken nuggets|nuggets|?",
         "Sushi|?",
         "Fried chicken|kfc|?",
@@ -195,20 +191,22 @@ window.DEFAULT_QUESTIONS = [
         "Cake|?",
         "Steak|?",
         "Roast dinner|sunday roast|roast|?",
-        "Noodles|ramen|?",
-        "Tacos|burritos|mexican|?"
+        "Noodles|ramen|?"
       ],
       "rare": [
         "Cheese|?",
         "Fruit|apples|bananas|strawberries|?",
-        "Soup|?",
         "Toast|beans on toast|?",
         "Pancakes|waffles|?",
-        "Doughnuts|donuts|?",
+        "Doughnuts|donuts|?"
+      ],
+      "deep": [
+        "Soup|?",
         "Mac and cheese|macaroni|?"
       ],
-      "deep": [],
-      "alec": []
+      "alec": [
+        "biriyani"
+      ]
     },
     "fav": {}
   },
