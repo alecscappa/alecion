@@ -102,11 +102,27 @@
       <button id="ed-back" class="btn ghost small">◀ BACK</button>
       <h2>QUESTION EDITOR</h2>
       <div class="ed-tools">
-        <button id="ed-export" class="btn gold small">⬇ SAVE FOR WEBSITE</button>
+        <button id="ed-publish" class="btn gold small">⬆ PUBLISH</button>
         <button id="ed-reset" class="btn small danger">UNDO ALL CHANGES</button>
       </div>
     </div>
-    <p class="ed-help">Your changes save on this computer as you go. When you're happy, click <b>SAVE FOR WEBSITE</b>, then double-click <b>Publish.command</b> in the alecion folder. Your friends see the new questions about a minute later.</p>
+    <p class="ed-help">Make your changes, then press <b>⬆ PUBLISH</b>. Your friends get them about a minute later.</p>
+    <div id="ed-key" class="panel hidden">
+      <h3 class="key-h">UNLOCK PUBLISHING (ONE TIME ONLY)</h3>
+      <p>Publishing needs a secret key from GitHub so only you can change the game. You do this once on each device.</p>
+      <ol class="key-steps">
+        <li><a id="key-link" href="https://github.com/settings/personal-access-tokens/new?name=Alecion+editor&amp;description=Lets+the+Alecion+editor+publish+questions&amp;expires_in=none&amp;contents=write" target="_blank" rel="noopener">Open this GitHub page</a> (log in if it asks).</li>
+        <li>Under <b>Repository access</b>, pick <b>Only select repositories</b> and choose <b>alecion</b>.</li>
+        <li>Scroll down and press <b>Generate token</b>, then copy the key it shows (it starts with <code>github_pat_</code>).</li>
+        <li>Paste it here:</li>
+      </ol>
+      <div class="ed-row">
+        <input id="key-input" class="ed-input" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+        <button id="key-save" class="btn gold small">SAVE KEY &amp; PUBLISH</button>
+        <button id="key-cancel" class="btn ghost small">CANCEL</button>
+      </div>
+      <p class="dim">Never share this key. It's saved only in this browser.</p>
+    </div>
     <div class="ed-body">
       <aside class="panel ed-list">
         <button id="ed-new" class="btn gold small wide">+ NEW QUESTION</button>
@@ -119,7 +135,7 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="questions.js"></script>
+<script>document.write('<script src="questions.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="data.js"></script>
 <script src="ocean.js"></script>
 <script src="game.js"></script>

@@ -194,14 +194,43 @@ window.Editor = (() => {
     qs.push(fixQuestion({ prompt: "" })); sel = qs.length - 1; chip = null; save(); render();
     $("e-prompt").focus();
   };
-  $("ed-export").onclick = () => {
-    const txt = "// Saved from the Alecion editor.\nwindow.DEFAULT_QUESTIONS = " + JSON.stringify(qs, null, 2) + ";\n";
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
-    a.download = "questions.js"; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast("SAVED. NOW DOUBLE-CLICK Publish.command");
+  // ---------- publish straight to GitHub ----------
+  const API = "https://api.github.com/repos/alecscappa/alecion/contents/questions.js";
+  const toB64 = (txt) => { const b = new TextEncoder().encode(txt); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+  async function publish() {
+    const key = Store.get("alecion.ghkey", "");
+    if (!key) { $("ed-key").classList.remove("hidden"); $("key-input").focus(); return; }
+    const btn = $("ed-publish");
+    btn.disabled = true; btn.textContent = "PUBLISHING…";
+    try {
+      const headers = { Authorization: "Bearer " + key, Accept: "application/vnd.github+json" };
+      const cur = await fetch(API + "?ref=main", { headers, cache: "no-store" });
+      if (cur.status === 401 || cur.status === 403 || cur.status === 404) throw new Error("key");
+      const { sha } = await cur.json();
+      const txt = "// Saved from the Alecion editor.\nwindow.DEFAULT_QUESTIONS = " + JSON.stringify(qs, null, 2) + ";\n";
+      const put = await fetch(API, { method: "PUT", headers, body: JSON.stringify({ message: "Update questions from the editor", content: toB64(txt), sha, branch: "main" }) });
+      if (put.status === 401 || put.status === 403 || put.status === 404) throw new Error("key");
+      if (!put.ok) throw new Error("net");
+      toast("PUBLISHED! LIVE IN ABOUT A MINUTE");
+    } catch (err) {
+      if (err.message === "key") {
+        Store.del("alecion.ghkey");
+        $("ed-key").classList.remove("hidden");
+        toast("THAT KEY DIDN'T WORK. MAKE A NEW ONE");
+      } else toast("COULDN'T PUBLISH. CHECK YOUR INTERNET AND TRY AGAIN");
+    }
+    btn.disabled = false; btn.textContent = "⬆ PUBLISH";
+  }
+  $("ed-publish").onclick = publish;
+  $("key-save").onclick = () => {
+    const k = $("key-input").value.trim();
+    if (!/^(github_pat_|ghp_)/.test(k)) return toast("PASTE THE KEY THAT STARTS WITH github_pat_");
+    Store.set("alecion.ghkey", k);
+    $("key-input").value = "";
+    $("ed-key").classList.add("hidden");
+    publish();
   };
+  $("key-cancel").onclick = () => $("ed-key").classList.add("hidden");
   $("ed-reset").onclick = (e) => {
     if (!arm("reset", e.target, "SURE? CLICK AGAIN")) return;
     resetQuestions(); qs = loadQuestions(); sel = 0; chip = null; render(); toast("CHANGES UNDONE");
