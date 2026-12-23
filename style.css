@@ -227,3 +227,5 @@ body[data-screen="editor"] #app { padding-top: calc(15vh + 20px); }
 .chip button.x:hover { color: var(--bad); }
 .qmark { color: var(--gold); }
 #e-okall, #e-favreset { margin: 0 4px 14px; }
+.confirm { text-align: center; margin-top: 12px; padding: 12px; background: rgba(255,201,60,.1); }
+#confirm-text { font-family: var(--pix); font-size: 11px; line-height: 1.7; color: var(--gold); margin-bottom: 8px; }

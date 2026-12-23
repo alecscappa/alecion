@@ -73,6 +73,7 @@ window.App = (() => {
     const inp = $("answer");
     inp.value = ""; inp.disabled = false; inp.focus();
     G.stupid = null;
+    hideConfirm();
     $("miss-msg").textContent = "";
     updateHud();
     t0 = performance.now();
@@ -86,11 +87,23 @@ window.App = (() => {
     $("timer").classList.toggle("low", left <= 5);
     if (left <= 0) submit($("answer").value, true);
   }
-  function submit(raw, timedOut) {
+  function submit(raw, timedOut, accepted) {
     clearInterval(timerId);
     const q = G.qs[G.i];
     const guess = (raw || "").trim();
-    const m = G.stupid && guess === STUPID ? G.stupid : guess ? matchAnswer(q, guess) : null;
+    // Time ran out while "Did you mean…?" was up: take the suggestion.
+    if (!accepted && timedOut && G.pending) accepted = G.pending;
+    const m = accepted || (G.stupid && guess === STUPID ? G.stupid : guess ? matchAnswer(q, guess) : null);
+    hideConfirm();
+    // Only part of an answer ("meditation" → "Meditation videos"): ask first, unless time is up.
+    if (m && m.partial && !accepted && !timedOut) {
+      G.pending = m;
+      $("confirm-text").textContent = `DID YOU MEAN "${m.text.toUpperCase()}"?`;
+      $("confirm").classList.remove("hidden");
+      $("answer").focus();
+      timerId = setInterval(tick, 100);
+      return;
+    }
     // Not on the board: clear the box and let them try again while the timer runs.
     if (guess && !m && !timedOut) {
       logMiss(q.id, guess);
@@ -174,16 +187,21 @@ window.App = (() => {
     try { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
   }
 
+  function hideConfirm() { if (G) G.pending = null; $("confirm").classList.add("hidden"); }
+  $("btn-yes").onclick = () => { if (G && G.pending) submit($("answer").value, false, G.pending); };
+  $("btn-no").onclick = () => { hideConfirm(); $("answer").value = ""; $("answer").focus(); };
+
   // Typing an "ARE YOU STUPID?" answer swaps the text out as you type.
   const STUPID = "ARE YOU STUPID?";
   $("answer").addEventListener("input", (e) => {
     if (!G || e.target.value === STUPID) return;
+    if (G.pending) hideConfirm();
     const m = matchAnswer(G.qs[G.i], e.target.value);
     if (m && tierFor(G.qs[G.i], m, G.view) === "stupid") { G.stupid = m; e.target.value = STUPID; }
   });
 
   // ---------- wiring ----------
-  $("answer-form").addEventListener("submit", (e) => { e.preventDefault(); if (!$("answer").disabled) submit($("answer").value, false); });
+  $("answer-form").addEventListener("submit", (e) => { e.preventDefault(); if ($("answer").disabled) return; G.pending ? submit($("answer").value, false, G.pending) : submit($("answer").value, false); });
   $("btn-skip").onclick = () => submit("", false);
   $("btn-next").onclick = next;
   $("btn-quit").onclick = () => { clearInterval(timerId); isTest(G.mode) ? Editor.open() : renderTitle(); };

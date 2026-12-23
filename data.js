@@ -114,7 +114,7 @@ window.matchAnswer = (q, guess) => {
         if (!anyHasGeneric) anyHasGeneric = gWords.find((w) => GENERIC.has(w) && cw.includes(w));
         if (!content.length || !gWords.every((w) => cw.some((x) => wordEq(w, x)))) continue;
         const score = 60 - (cw.length - gWords.length);
-        if (score > bestScore) { bestScore = score; best = { tier: t.key, text: answerLabel(entry) }; }
+        if (score > bestScore) { bestScore = score; best = { tier: t.key, text: answerLabel(entry), partial: true }; }
       }
     }
   }
