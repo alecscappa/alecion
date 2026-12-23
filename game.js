@@ -217,12 +217,7 @@ window.App = (() => {
   $("btn-again").onclick = () => start(G && viewOf(G.mode) === "fav" ? "fav" : "unlimited");
   $("btn-home").onclick = () => (G && isTest(G.mode) ? Editor.open() : renderTitle());
   $("btn-how").onclick = () => $("how").classList.toggle("hidden");
-  // The editor only exists on Alec's own computer, never on the public website.
-  // Open the website with #edit on the end once, or have a publish key saved, to see it.
-  const LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
-  if (location.hash === "#edit") Store.set("alecion.editor", true);
-  if (LOCAL || Store.get("alecion.editor", false) || Store.get("alecion.ghkey", "")) $("btn-editor").onclick = () => Editor.open();
-  else $("btn-editor").remove();
+  $("btn-editor").onclick = () => Editor.open();
 
   setTimeout(renderTitle, 0);
   return { show, toast, start, home: renderTitle, esc, pill };
