@@ -172,7 +172,10 @@ window.App = (() => {
   $("btn-again").onclick = () => start("unlimited");
   $("btn-home").onclick = () => (G && G.mode === "test" ? Editor.open() : renderTitle());
   $("btn-how").onclick = () => $("how").classList.toggle("hidden");
-  $("btn-editor").onclick = () => Editor.open();
+  // The editor only exists on Alec's own computer, never on the public website.
+  const LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (LOCAL) $("btn-editor").onclick = () => Editor.open();
+  else $("btn-editor").remove();
 
   setTimeout(renderTitle, 0);
   return { show, toast, start, home: renderTitle, esc, pill };

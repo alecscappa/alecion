@@ -155,29 +155,17 @@ window.Editor = (() => {
     $("e-prompt").focus();
   };
   $("ed-export").onclick = () => {
-    const txt = "// Exported from the Alecion editor — replace questions.js with this file to make it permanent.\nwindow.DEFAULT_QUESTIONS = " + JSON.stringify(qs, null, 2) + ";\n";
+    const txt = "// Saved from the Alecion editor.\nwindow.DEFAULT_QUESTIONS = " + JSON.stringify(qs, null, 2) + ";\n";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
     a.download = "questions.js"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast("DOWNLOADED questions.js");
-  };
-  $("ed-import").onchange = async (e) => {
-    const f = e.target.files[0]; e.target.value = "";
-    if (!f) return;
-    try {
-      const txt = await f.text();
-      const json = txt.slice(txt.indexOf("["), txt.lastIndexOf("]") + 1);
-      const arr = JSON.parse(json);
-      if (!Array.isArray(arr)) throw 0;
-      qs = arr.map(fixQuestion); sel = 0; chip = null; save(); render();
-      toast(`IMPORTED ${qs.length} QUESTIONS`);
-    } catch (err) { toast("COULDN'T READ THAT FILE"); }
+    toast("SAVED — NOW DOUBLE-CLICK Publish.command");
   };
   $("ed-reset").onclick = (e) => {
     if (!arm("reset", e.target, "SURE? CLICK AGAIN")) return;
-    resetQuestions(); qs = loadQuestions(); sel = 0; chip = null; render(); toast("BACK TO DEFAULTS");
-    e.target.textContent = "RESET";
+    resetQuestions(); qs = loadQuestions(); sel = 0; chip = null; render(); toast("CHANGES UNDONE");
+    e.target.textContent = "UNDO ALL CHANGES";
   };
 
   const d = $("ed-detail");
